@@ -1,0 +1,1 @@
+- reject/correct unknown exercise names(typos like "ovrehead") -> milestone 3
