@@ -57,47 +57,48 @@ def suggest_next(entry):
         return {"sets": sets, "reps": RESET_REPS, "weight": weight + STEP}
     return {"sets": sets, "reps": reps + 1, "weight": weight}
 
-log = load_log()
-choice = input("log, manual, history, last or next? ").strip().lower()
+if __name__ == "__main__":
+    log = load_log()
+    choice = input("log, manual, history, last or next? ").strip().lower()
 
-if choice == "log":
-    text = input("what did you do? ").strip()
-    entry, error = parse_entry(text)
-    if error:
-        print("not saved:", error)
-    else:
-        entry = {
-            "date": date.today().isoformat(),
-            "exercise": entry["exercise"],
-            "sets": entry["sets"],
-            "reps": entry["reps"],
-            "weight": entry["weight"],
-        }
+    if choice == "log":
+        text = input("what did you do? ").strip()
+        entry, error = parse_entry(text)
+        if error:
+            print("not saved:", error)
+        else:
+            entry = {
+                "date": date.today().isoformat(),
+                "exercise": entry["exercise"],
+                "sets": entry["sets"],
+                "reps": entry["reps"],
+                "weight": entry["weight"],
+            }
+            log.append(entry)
+            save_log(log)
+            print(f"saved. total entries: {len(log)}")
+    elif choice == "history":
+        show_history(log)
+    elif choice == "last":
+        name = normalize(input("exercise: "))
+        e = last_entry(log, name)
+        if e is None:
+            print(f"no history for {name}")
+        else:
+            print(f'last {name}: {e["sets"]}x{e["reps"]} @ {e["weight"]}kg on {e["date"]}')
+    elif choice == "next":
+        name = normalize(input("exercise: "))
+        e = last_entry(log, name)
+        if e is None:
+            print(f"no history for {name}")
+        else:
+            s = suggest_next(e)
+            print(f'last: {e["sets"]}x{e["reps"]} @ {e["weight"]}kg')
+            print(f'next: {s["sets"]}x{s["reps"]} @ {s["weight"]}kg')
+    elif choice == "manual":
+        entry = ask_entry()
         log.append(entry)
         save_log(log)
         print(f"saved. total entries: {len(log)}")
-elif choice == "history":
-    show_history(log)
-elif choice == "last":
-    name = normalize(input("exercise: "))
-    e = last_entry(log, name)
-    if e is None:
-        print(f"no history for {name}")
     else:
-        print(f'last {name}: {e["sets"]}x{e["reps"]} @ {e["weight"]}kg on {e["date"]}')
-elif choice == "next":
-    name = normalize(input("exercise: "))
-    e = last_entry(log, name)
-    if e is None:
-        print(f"no history for {name}")
-    else:
-        s = suggest_next(e)
-        print(f'last: {e["sets"]}x{e["reps"]} @ {e["weight"]}kg')
-        print(f'next: {s["sets"]}x{s["reps"]} @ {s["weight"]}kg')
-elif choice == "manual":
-    entry = ask_entry()
-    log.append(entry)
-    save_log(log)
-    print(f"saved. total entries: {len(log)}")
-else:
-    print("unknown command")
+        print("unknown command")
