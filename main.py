@@ -1,6 +1,7 @@
 import json
 import os
 from datetime import date
+from parse import parse_entry
 
 STEP = 2.5
 MAX_WEIGHT = 30
@@ -23,7 +24,7 @@ def normalize(name):
     return name.strip().lower().replace("_", "-").replace(" ", "-")
 
 def ask_entry():
-    exercise = input("exercise: ").strip().lower().replace("_", "-").replace(" ", "-")
+    exercise = normalize(input("exercise: "))
     sets = int(input("sets: "))
     reps = int(input("reps: "))
     weight = float(input("weight (kg, 0 = bodyweight): "))
@@ -57,13 +58,24 @@ def suggest_next(entry):
     return {"sets": sets, "reps": reps + 1, "weight": weight}
 
 log = load_log()
-choice = input("log, history, last or next? ").strip().lower()
+choice = input("log, manual, history, last or next? ").strip().lower()
 
 if choice == "log":
-    entry = ask_entry()
-    log.append(entry)
-    save_log(log)
-    print(f"saved. total entreis: {len(log)}")
+    text = input("what did you do? ").strip()
+    entry, error = parse_entry(text)
+    if error:
+        print("not saved:", error)
+    else:
+        entry = {
+            "date": date.today().isoformat(),
+            "exercise": entry["exercise"],
+            "sets": entry["sets"],
+            "reps": entry["reps"],
+            "weight": entry["weight"],
+        }
+        log.append(entry)
+        save_log(log)
+        print(f"saved. total entries: {len(log)}")
 elif choice == "history":
     show_history(log)
 elif choice == "last":
@@ -82,5 +94,10 @@ elif choice == "next":
         s = suggest_next(e)
         print(f'last: {e["sets"]}x{e["reps"]} @ {e["weight"]}kg')
         print(f'next: {s["sets"]}x{s["reps"]} @ {s["weight"]}kg')
+elif choice == "manual":
+    entry = ask_entry()
+    log.append(entry)
+    save_log(log)
+    print(f"saved. total entries: {len(log)}")
 else:
     print("unknown command")

@@ -34,16 +34,41 @@ def call_llm(system, user_text):
             return block.text
     return ""
 
+def validate_entry(data):
+    if not isinstance(data, dict):
+        return None, "not a JSON object"
+    if "error" in data:
+        return None, data["error"]
+    if data.get("exercise") not in EXERCISES:
+        return None, f"unknown exercise: {data.get('exercise')}"
+    for key in ("sets", "reps"):
+        value = data.get(key)
+        if not isinstance(value, int) or value <= 0:
+            return None, f"bad {key}: {value}"
+
+    weight = data.get("weight")
+    if not isinstance(weight, (int, float)) or weight < 0:
+        return None, f"bad weight: {weight}"
+    return data, None
+
 def parse_entry(text):
     raw = call_llm(SYSTEM_PROMPT, text)
     print("raw:", raw)
-    return json.loads(raw)
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError:
+        return None, "model did not return JSON"
+    return validate_entry(data)
 
 if __name__ == "__main__":
     while True:
-        text = input("workout (blank to quit): ")
+        text = input("workout (blank to quit): ").strip()
         if text == "":
             break
-        print(parse_entry(text))
+        entry, error = parse_entry(text)
+        if error:
+            print("rejected:", error)
+        else:
+            print("ok:", entry)
         
 
