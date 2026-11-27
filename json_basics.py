@@ -234,6 +234,60 @@ print(type(loaded[0]))  # dict
 print(loaded[0]["exercise"])
 
 section("9. Deep nesting: read it one step at a time")
+# An API-stype reply. Nested JSON is just sections 5 and 6 repeated.
 
+reply_text = """
+{
+  "id": "msg_01",
+  "stop_reason": "end_turn",
+  "content": [
+    {"type": "text", "text": "Next time: 3x13 at 10kg."},
+    {"type": "text", "text": "Rest 2 min."}
+  ],
+  "usage": {"input_tokens":120, "output_tokens": 15}
+}
+"""
 
+reply = json.loads(reply_text)
 
+# The method: at each step ask "dict or list?"
+#   dict -> ["key"]     list -> [number]
+
+print(reply)
+print(type(reply)) # dict
+
+print(type(reply["content"])) # list
+
+print(type(reply["content"][0])) # dict
+
+print(reply["content"][0]["text"]) 
+print(type(reply["content"][0]["text"])) # str
+
+print(reply["usage"]["output_tokens"])
+
+# Note: the real Anthropic SDK gives you OBJECT, not dicts, so you write 
+# response.content[0].text (dot for objects)
+# instead of reply["content"[0]["text"] (brackets for dicts)
+# Same shape, same path - only the puncuation differs.
+
+# Loop over every block and keep only text - what call_llm() does:
+
+for block in reply["content"]:
+    if block["type"] == "text":
+        print("found text:", block["text"])
+
+# TRY: write the path for input_tokens, then add a second content block
+# {"type": "text", "text": "rest 2 min."} to reply_text and re-run
+
+section("10. Bad JSON from outside: try/except")
+# Text from a model or a user might not be valid JSON. json.loads raises JSONDEcodeError, and the probram crashes unless you catch it
+# This is what parse_entry() already does.
+
+for raw in ['{"exercise": "squat"}', "sure! Here is your workout:", ""]:
+    try:
+        parsed = json.loads(raw)
+        print("ok:", parsed)
+    except json.JSONDecodeError:
+        print("not JSON:", repr(raw))
+
+print("\nDone")
