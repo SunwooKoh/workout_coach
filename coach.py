@@ -153,4 +153,4 @@ if __name__ == "__main__":
         print("coach:", chat(text))
 
 print(json.dumps(TOOLS, indent=2))   # TOOLS is just data: it prints like any JSON file
-print(type(TOOLS[0]["input_schema"]["properties"]["exercise"]["enum"]))  # <class 'list'>, your EXERCISES
+print(type(TOOLS[0]["input_schema"]["properties"]["exercise"]["enum"]))  # <class 'list'>, your EXERCISES``
