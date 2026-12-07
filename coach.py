@@ -24,7 +24,6 @@ TOOLS = [
             "required": ["exercise"],
         },
     },
-    # ----- NEW -----
     {
         "name": "get_history",
         "description": "Get the user's past logged sets for one exercise, newest last. Use when the user asks what they did before or how an exercise has been going.",
@@ -47,8 +46,8 @@ def plan_next(exercise):
     return {"last": entry, "next": suggest_next(entry)}
 
 
-# ----- NEW -----
 def get_history(exercise, limit=5):
+    limit = max(1, limit)                      # FIX: 0 or negative would return everything
     matches = []
     for entry in load_log():
         if entry["exercise"] == exercise:
@@ -80,7 +79,6 @@ def chat(user_text):
                 continue                          # skip thinking/text blocks
             print(f"[tool] {block.name}({block.input})")
 
-            # ----- NEW: pick the function by name -----
             if block.name == "plan_next":
                 output = plan_next(block.input["exercise"])
             elif block.name == "get_history":
