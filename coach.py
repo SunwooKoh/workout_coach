@@ -87,6 +87,8 @@ def log_set(data):
     save_log(log) # the side effect: file changes
     return {"saved": entry}
 
+TOOL_CALLS = [] # names of tools called, for evals
+
 def chat(user_text):
     messages = [{"role": "user", "content": user_text}]
 
@@ -108,6 +110,7 @@ def chat(user_text):
             if block.type != "tool_use":
                 continue                          # skip thinking/text blocks
             print(f"[tool] {block.name}({block.input})")
+            TOOL_CALLS.append(block.name)
 
             if block.name == "plan_next":
                 output = plan_next(block.input["exercise"])
