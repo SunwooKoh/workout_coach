@@ -1,8 +1,9 @@
 import json
 from dotenv import load_dotenv
 import anthropic
-from parse import EXERCISES, MODEL
-from main import load_log, last_entry, suggest_next
+from datetime import date
+from parse import EXERCISES, MODEL, validate_entry
+from main import load_log, save_log, last_entry, suggest_next
 
 load_dotenv()
 client = anthropic.Anthropic()
@@ -36,8 +37,21 @@ TOOLS = [
             "required": ["exercise"],          # limit is optional
         },
     },
+    {
+        "name": "log_set",
+        "description": "save one set the user just did to their workout log. Use only when the user says they did an exercise, e.g. 'did 3x10 push-ups'.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "exercise": {"type": "string", "enum": EXERCISES},
+                "sets": {"type": "integer"},
+                "reps": {"type": "integer"},
+                "weight": {"type": "number", "description": "kg, 0 for bodyweight"},
+            },
+            "required": ["exercise", "sets", "reps", "weight"],
+        },
+    }
 ]
-
 
 def plan_next(exercise):
     entry = last_entry(load_log(), exercise)
@@ -56,6 +70,21 @@ def get_history(exercise, limit=5):
         return {"error": f"no history for {exercise}"}
     return {"entries": matches[-limit:]}       # the last `limit` entries
 
+def log_set(data):
+    entry, error = validate_entry(data) # the fence: reject bad input
+    if error:
+        return {"error": error} # nothing is written
+    entry = {
+        "date": date.today().isoformat(), # e.g. "2026-12-07"
+        "exercise": entry["exercise"],
+        "sets": entry["sets"],
+        "reps": entry["reps"],
+        "weight": entry["weight"],
+    }
+    log = load_log()
+    log.append(entry)
+    save_log(log) # the side effect: file changes
+    return {"saved": entry}
 
 def chat(user_text):
     messages = [{"role": "user", "content": user_text}]
@@ -84,6 +113,8 @@ def chat(user_text):
             elif block.name == "get_history":
                 limit = block.input.get("limit", 5)   # optional: 5 if missing
                 output = get_history(block.input["exercise"], limit)
+            elif block.name == "log_set":
+                output = log_set(block.input)
             else:
                 output = {"error": f"unknown tool {block.name}"}
 
