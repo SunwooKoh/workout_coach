@@ -19,7 +19,8 @@ Return ONLY a JSON object with these keys:
 - "reps": integer
 - "weight": number in kg, 0 for bodyweight
 
-Map misspellings, abbreviations, and korean names to the closest exercise in the list.
+Map misspellings, abbreviations, and korean names to the matching exercise in the list.
+If the exercise is not in the list, return {{"error": "unknown exercise"}} instead.
 No explanation, no markdown, just the JSON object."""
 
 def call_llm(system, user_text):

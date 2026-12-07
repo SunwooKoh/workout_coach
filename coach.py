@@ -12,6 +12,7 @@ SYSTEM = """You are a home-workout coach.
 Never invent weights or reps. Get them from your tools:
 - plan_next for what to do next time
 - get_history for what the user did before
+- log_set when the user says they did an exercise
 All weights are in kg.
 Keep answers short."""
 
