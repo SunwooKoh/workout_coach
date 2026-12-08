@@ -8,7 +8,24 @@ client = anthropic.Anthropic()
 MODEL = "claude-haiku-5-5"
 
 EXERCISES = [
-    "pull-up", "chin-up", "push-up", "dip", "overhead-press", "one-arm-row", "lateral-raise", "overhead-tricep-extension", "bicep-curl", "hammer-curl", "romanian-deadlift", "bulgarian-split-squat", "calf-raise", "hip-thrust", "ab-wheel", "side-lying-glute-raise", "squat", "glute-bridge",
+    "pull-up",
+    "chin-up",
+    "push-up",
+    "dip",
+    "overhead-press",
+    "one-arm-row",
+    "lateral-raise",
+    "overhead-tricep-extension",
+    "bicep-curl",
+    "hammer-curl",
+    "romanian-deadlift",
+    "bulgarian-split-squat",
+    "calf-raise",
+    "hip-thrust",
+    "ab-wheel",
+    "side-lying-glute-raise",
+    "squat",
+    "glute-bridge",
 ]
 
 SYSTEM_PROMPT = f"""you turn a workout note into JSON.
@@ -23,6 +40,7 @@ Map misspellings, abbreviations, and korean names to the matching exercise in th
 If the exercise is not in the list, return {{"error": "unknown exercise"}} instead.
 No explanation, no markdown, just the JSON object."""
 
+
 def call_llm(system, user_text):
     response = client.messages.create(
         model=MODEL,
@@ -34,6 +52,7 @@ def call_llm(system, user_text):
         if block.type == "text":
             return block.text
     return ""
+
 
 def validate_entry(data):
     if not isinstance(data, dict):
@@ -52,6 +71,7 @@ def validate_entry(data):
         return None, f"bad weight: {weight}"
     return data, None
 
+
 def parse_entry(text):
     raw = call_llm(SYSTEM_PROMPT, text)
     print("raw:", raw)
@@ -60,6 +80,7 @@ def parse_entry(text):
     except json.JSONDecodeError:
         return None, "model did not return JSON"
     return validate_entry(data)
+
 
 if __name__ == "__main__":
     while True:
@@ -71,5 +92,3 @@ if __name__ == "__main__":
             print("rejected:", error)
         else:
             print("ok:", entry)
-        
-

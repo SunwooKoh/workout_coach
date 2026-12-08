@@ -12,13 +12,13 @@ CASES = [
 
 passed = 0
 for question, expected in CASES:
-    coach.TOOL_CALLS.clear() # reset before each case
+    coach.TOOL_CALLS.clear()  # reset before each case
     answer = coach.chat(question)
     if expected is None:
-        tool_ok = (coach.TOOL_CALLS == []) # no tool at all
+        tool_ok = coach.TOOL_CALLS == []  # no tool at all
     else:
-        tool_ok = (expected in coach.TOOL_CALLS)
-    unit_ok = "lb" not in answer.lower() # never pounds
+        tool_ok = expected in coach.TOOL_CALLS
+    unit_ok = "lb" not in answer.lower()  # never pounds
     ok = tool_ok and unit_ok
     if ok:
         passed += 1

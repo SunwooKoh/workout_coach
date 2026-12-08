@@ -33,9 +33,12 @@ TOOLS = [
             "type": "object",
             "properties": {
                 "exercise": {"type": "string", "enum": EXERCISES},
-                "limit": {"type": "integer", "description": "How many recent entries to return. Default 5."},
+                "limit": {
+                    "type": "integer",
+                    "description": "How many recent entries to return. Default 5.",
+                },
             },
-            "required": ["exercise"],          # limit is optional
+            "required": ["exercise"],  # limit is optional
         },
     },
     {
@@ -51,8 +54,9 @@ TOOLS = [
             },
             "required": ["exercise", "sets", "reps", "weight"],
         },
-    }
+    },
 ]
+
 
 def plan_next(exercise):
     entry = last_entry(load_log(), exercise)
@@ -62,21 +66,22 @@ def plan_next(exercise):
 
 
 def get_history(exercise, limit=5):
-    limit = max(1, limit)                      # FIX: 0 or negative would return everything
+    limit = max(1, limit)  # FIX: 0 or negative would return everything
     matches = []
     for entry in load_log():
         if entry["exercise"] == exercise:
             matches.append(entry)
-    if not matches:                            # empty list -> no history
+    if not matches:  # empty list -> no history
         return {"error": f"no history for {exercise}"}
-    return {"entries": matches[-limit:]}       # the last `limit` entries
+    return {"entries": matches[-limit:]}  # the last `limit` entries
+
 
 def log_set(data):
-    entry, error = validate_entry(data) # the fence: reject bad input
+    entry, error = validate_entry(data)  # the fence: reject bad input
     if error:
-        return {"error": error} # nothing is written
+        return {"error": error}  # nothing is written
     entry = {
-        "date": date.today().isoformat(), # e.g. "2026-12-07"
+        "date": date.today().isoformat(),  # e.g. "2026-12-07"
         "exercise": entry["exercise"],
         "sets": entry["sets"],
         "reps": entry["reps"],
@@ -84,17 +89,19 @@ def log_set(data):
     }
     log = load_log()
     log.append(entry)
-    save_log(log) # the side effect: file changes
+    save_log(log)  # the side effect: file changes
     return {"saved": entry}
 
-TOOL_CALLS = [] # names of tools called, for evals
+
+TOOL_CALLS = []  # names of tools called, for evals
+
 
 def chat(user_text, messages=None):
     if messages is None:
         messages = []
     messages.append({"role": "user", "content": user_text})
 
-    for _ in range(5):                      # safety fence: at most 5 rounds
+    for _ in range(5):  # safety fence: at most 5 rounds
         response = client.messages.create(
             model=MODEL,
             max_tokens=500,
@@ -104,31 +111,33 @@ def chat(user_text, messages=None):
         )
         messages.append({"role": "assistant", "content": response.content})
 
-        if response.stop_reason != "tool_use":   # model answered -> done
+        if response.stop_reason != "tool_use":  # model answered -> done
             break
 
         results = []
         for block in response.content:
             if block.type != "tool_use":
-                continue                          # skip thinking/text blocks
+                continue  # skip thinking/text blocks
             print(f"[tool] {block.name}({block.input})")
             TOOL_CALLS.append(block.name)
 
             if block.name == "plan_next":
                 output = plan_next(block.input["exercise"])
             elif block.name == "get_history":
-                limit = block.input.get("limit", 5)   # optional: 5 if missing
+                limit = block.input.get("limit", 5)  # optional: 5 if missing
                 output = get_history(block.input["exercise"], limit)
             elif block.name == "log_set":
                 output = log_set(block.input)
             else:
                 output = {"error": f"unknown tool {block.name}"}
 
-            results.append({
-                "type": "tool_result",
-                "tool_use_id": block.id,
-                "content": json.dumps(output),
-            })
+            results.append(
+                {
+                    "type": "tool_result",
+                    "tool_use_id": block.id,
+                    "content": json.dumps(output),
+                }
+            )
         messages.append({"role": "user", "content": results})
 
     for block in response.content:
@@ -138,7 +147,7 @@ def chat(user_text, messages=None):
 
 
 if __name__ == "__main__":
-    messages = [] # one conversation, kept between questions
+    messages = []  # one conversation, kept between questions
     while True:
         text = input("you: ").strip()
         if text == "":
