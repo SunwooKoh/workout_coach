@@ -4,3 +4,4 @@ workouts.json
 .env
 practice.json
 later.md
+.ruff_cache/
