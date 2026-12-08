@@ -89,8 +89,10 @@ def log_set(data):
 
 TOOL_CALLS = [] # names of tools called, for evals
 
-def chat(user_text):
-    messages = [{"role": "user", "content": user_text}]
+def chat(user_text, messages=None):
+    if messages is None:
+        messages = []
+    messages.append({"role": "user", "content": user_text})
 
     for _ in range(5):                      # safety fence: at most 5 rounds
         response = client.messages.create(
@@ -136,8 +138,9 @@ def chat(user_text):
 
 
 if __name__ == "__main__":
+    messages = [] # one conversation, kept between questions
     while True:
         text = input("you: ").strip()
         if text == "":
             break
-        print("coach:", chat(text))
+        print("coach:", chat(text, messages))
